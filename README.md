@@ -13,4 +13,4 @@ Open `index.html` in a modern desktop browser. The game is self-contained and ne
 - Replay and a concluding debrief on mission creep
 - HTML, CSS, and vanilla JavaScript
 
-Academic project by Calvin Shank. Fictional scenario; this project is an educational simulation. Developed with AI-assisted coding.
+Academic project by Calvin Shank. Fictional scenario; this project is an educational simulation.
