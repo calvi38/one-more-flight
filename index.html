@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Mission Creep Scenario · One More Flight</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #eae8cf;
+        --gold: #ecc67b;
+        --line: #606954;
+        --dark: #101c1c;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: repeating-linear-gradient(0deg,#111c1d 0 2px,#131f1f 2px 4px);
+        color: var(--ink);
+        font: 16px/1.5 'Courier New',monospace;
+      }
+
+      main {
+        max-width: 1112px;
+        margin: 3vh auto;
+        padding: 0 20px;
+      }
+
+      header, .strip, footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand, .tag, .tagline, footer, .paper {
+        font-weight: bold;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+      }
+
+      .brand {
+        font-size: .78rem;
+        color: var(--gold);
+      }
+
+      .wing {
+        display: inline-block;
+        font-size: 1.3rem;
+        margin-right: 9px;
+      }
+
+      header {
+        border-top: 2px solid #9b9e78;
+        padding: 12px 0;
+      }
+
+      h1 {
+        font: 900 clamp(2rem,6vw,4.8rem)/.98 Georgia,serif;
+        letter-spacing: -.055em;
+        margin: .13em 0 .24em;
+      }
+
+      .tagline {
+        font-size: .7rem;
+        color: #adbaac;
+      }
+
+      .frame {
+        border: 1px solid #92967a;
+        box-shadow: 0 10px 30px #07100f;
+      }
+
+      .strip, footer {
+        background: #22322e;
+        padding: 8px 16px;
+        font-size: .76rem;
+        color: #dfdebb;
+      }
+
+      .strip {
+        border-bottom: 1px solid #73795d;
+      }
+
+      .lights {
+        color: var(--gold);
+        letter-spacing: .35em;
+      }
+
+      .stage {
+        position: relative;
+        background: #344543;
+        isolation: isolate;
+      }
+
+      .stage canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        image-rendering: pixelated;
+      }
+
+      .panel {
+        padding: 18px clamp(16px,4vw,42px) 23px;
+        background: #192827;
+        border-top: 3px double #73795d;
+        min-height: 150px;
+      }
+
+      .tag {
+        color: var(--gold);
+        font-size: .73rem;
+      }
+
+      .panel h2 {
+        font: 700 clamp(1.5rem,3vw,2.1rem)/1.1 Georgia,serif;
+        margin: 8px 0;
+      }
+
+      .panel p {
+        max-width: 83ch;
+        margin: 8px 0 15px;
+      }
+
+      button {
+        font: 700 .93rem/1.35 'Courier New',monospace;
+        cursor: pointer;
+        background: #e6c37e;
+        color: #162422;
+        border: 1px solid #ffdfa1;
+        border-bottom: 3px solid #997645;
+        padding: 10px 15px;
+      }
+
+      button:hover, button:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
+        filter: brightness(1.08);
+      }
+
+      .choice {
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin: 7px 0;
+        color: #f6f1dc;
+        background: #2b413c;
+        border: 1px solid #72806a;
+        border-left: 4px solid var(--gold);
+      }
+
+      .choice b {
+        color: var(--gold);
+        margin-right: 12px;
+      }
+
+      .paper {
+        position: absolute;
+        left: 49%;
+        top: 57%;
+        font-size: clamp(.62rem,1.5vw,.92rem);
+        background: #fff0c8;
+        padding: 6px 9px;
+        box-shadow: 3px 3px #574234;
+        transform: translateX(-50%);
+      }
+
+      .cast {
+        position: absolute;
+        bottom: 5%;
+        left: 3%;
+        right: 3%;
+        color: white;
+        border-left: 5px solid #efb75c;
+        background: #132a39f5;
+        padding: 7px 13px;
+        font: 700 clamp(.9rem,2.3vw,1.7rem)/1.12 Georgia,serif;
+      }
+
+      .cast small {
+        display: table;
+        background: #b14135;
+        color: white;
+        padding: 3px 7px;
+        margin: -16px 0 5px;
+        font: bold .68rem monospace;
+        letter-spacing: .1em;
+      }
+
+      [hidden] {
+        display: none!important;
+      }
+
+      footer {
+        font-size: .65rem;
+        color: #c2c6af;
+        background: transparent;
+        border-top: 1px solid #535d4d;
+        letter-spacing: .07em;
+      }
+
+      .log {
+        padding-left: 22px;
+        color: #cdd5c5;
+      }
+
+      .log li {
+        margin: 5px 0;
+      }
+
+      .status {
+        font-size: .78rem;
+        color: #baccbb;
+      }
+
+      .intro {
+        color: #bdc9bc;
+      }
+
+      button:disabled {
+        cursor: default;
+      }
+
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      @media(max-width:600px) {
+        main {
+          padding: 0 8px;
+          margin: 8px auto;
+        }
+
+        .panel {
+          padding: 14px;
+        }
+
+        .tagline {
+          display: none;
+        }
+
+        footer {
+          font-size: .56rem;
+        }
+
+        .strip {
+          padding: 6px 9px;
+        }
+
+      }
+
+      #cover {
+        background: #192827;
+        text-align: center;
+        padding: clamp(34px,7vw,76px) 20px;
+      }
+
+      #cover .course {
+        color: var(--gold);
+        text-transform: uppercase;
+        letter-spacing: .14em;
+        font-weight: 700;
+        font-size: .85rem;
+      }
+
+      #cover h1 {
+        font-size: clamp(2.6rem,7vw,5.4rem);
+        margin: .4em auto .15em;
+      }
+
+      #cover h2 {
+        font: italic 1.65rem Georgia,serif;
+        margin: .6em 0;
+      }
+
+      #cover .summary {
+        max-width: 55ch;
+        margin: 2em auto 1em;
+      }
+
+      #cover .topic {
+        color: #c5d1be;
+      }
+
+      #cover button {
+        margin-top: 1em;
+      }
+
+      body {
+        background: #111c1d;
+      }
+
+      .definition-box {
+        background: #e9dbb3;
+        color: #202e29;
+        border-left: 6px solid #b98b43;
+        padding: 14px 18px;
+        margin: 20px 0;
+      }
+
+      .panel .definition-box h2 {
+        margin: 0 0 8px;
+      }
+
+      .panel .definition-box p {
+        margin: 5px 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="frame">
+        <section id="cover" aria-labelledby="cover-title">
+          <p class="course">INR 3102 Final Project</p>
+          <h1 id="cover-title">Mission Creep Scenario</h1>
+          <h2>One More Flight</h2>
+          <p class="author">Calvin Shank</p>
+          <p class="summary">An interactive decision-making game. As president, you decide how far to extend a fictional evacuation mission in Afghanistan.</p>
+          <p class="topic">
+            Chosen topic &nbsp;·&nbsp;
+            <strong>Mission Creep</strong>
+          </p>
+          <button id="play">▶ &nbsp;Begin scenario</button>
+        </section>
+        <div id="game" hidden>
+          <div class="strip">
+            <span id="location">◆ &nbsp; WASHINGTON, D.C.</span>
+            <span id="date">OVAL OFFICE</span>
+          </div>
+          <div class="stage">
+            <canvas id="art" width="384" height="168" aria-label="Pixel art of the president seated at a wooden desk in the Oval Office"></canvas>
+            <button class="paper" id="paper" hidden>▤ Make decision</button>
+            <div class="cast" id="cast" hidden>
+              <small>FIELD REPORT</small>
+              <span id="headline"></span>
+            </div>
+          </div>
+          <section class="panel" id="panel" tabindex="-1" aria-live="polite"></section>
+          <footer>
+            <span>INR 3102 Final Project</span>
+            <span id="meter">● ○ ○ ○ ○</span>
+          </footer>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      'use strict';
+      const $ = id => document.getElementById(id), ctx = $('art').getContext('2d');
+      const rect = (x, y, w, h, c) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(Math.round(x), Math.round(y), w, h);
+      };
+
+      function oval(x, y, rx, ry, c) {
+        for (let j = -ry; j <= ry; j++) {
+          let q = Math.round(rx * Math.sqrt(Math.max(0, 1 - j * j / (ry * ry))));
+          rect(x - q, y + j, 2 * q + 1, 1, c);
+        }
+      }
+
+      function poly(points, c) {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        ctx.closePath();
+        ctx.fill();
+      }
+      const wood = '#814834', lightWood = '#b77147', deep = '#4c322d', ivory = '#f1deae', gold = '#c79a5a';
+
+      function person(x, y, kind, step = 0) {
+        let skin = ['#d39b75', '#a97051', '#d5a07c', '#ab7151', '#d09a71'][kind], hair = ['#6d5a50', '#342f31', '#473a36', '#302f31', '#605447'][kind], jacket = ['#344b61', '#406262', '#594b65', '#6b5946', '#3b5263'][kind];
+        rect(x - 6, y - 26, 11, 10, hair);
+        rect(x - 5, y - 23, 10, 9, skin);
+        rect(x - 5, y - 24, 9, 2, hair);
+        rect(x + 2, y - 21, 2, 1, deep);
+        rect(x - 2, y - 16, 3, 3, skin);
+        rect(x - 7, y - 13, 14, 13, jacket);
+        poly([[x - 4, y - 13], [x + 4, y - 13], [x, y - 6]], ivory);
+        rect(x, y - 11, 1, 6, '#aa5549');
+        rect(x - 9, y - 11, 3, 9, jacket);
+        rect(x + 7, y - 11, 3, 9, jacket);
+        rect(x - 9, y - 2, 3, 3, skin);
+        rect(x + 7, y - 2, 3, 3, skin);
+        rect(x - 6, y, 5, 7 + (step ? 1 : 0), '#2b353b');
+        rect(x + 1, y, 5, 8 - (step ? 1 : 0), '#2b353b');
+        rect(x - 7, y + 6 + step, 6, 2, '#242a2c');
+        rect(x + 1, y + 7 - step, 7, 2, '#242a2c');
+      }
+
+      function windowBay(x) {
+        rect(x, 13, 34, 61, '#8e7251');
+        rect(x + 2, 15, 30, 57, '#b9d4cf');
+        rect(x + 4, 18, 26, 51, '#92b7bd');
+        for (let i = 0; i < 4; i++) oval(x + 5 + i * 7, 60 + i % 2, 5, 5, '#719581');
+        rect(x + 4, 61, 26, 8, '#78957c');
+        rect(x + 15, 15, 2, 56, ivory);
+        rect(x + 2, 39, 30, 2, ivory);
+        rect(x + 2, 53, 30, 2, ivory);
+        poly([[x - 3, 10], [x + 12, 10], [x + 6, 28], [x + 2, 46], [x + 3, 72], [x - 4, 72]], '#b88950');
+        poly([[x + 22, 10], [x + 37, 10], [x + 37, 72], [x + 30, 72], [x + 32, 45]], '#bc915b');
+        rect(x - 4, 9, 42, 3, gold);
+        rect(x - 2, 71, 38, 3, ivory);
+      }
+
+      function plant(x, y) {
+        for (let i = 0; i < 7; i++) {
+          let dx = (i % 3 - 1) * 5;
+          oval(x + dx, y - 10 - i % 4 * 3, 4, 5, i % 2 ? '#526f51' : '#364f43');
+        }
+        rect(x - 5, y - 5, 11, 8, '#92664a');
+        rect(x - 6, y - 6, 13, 2, '#c38b5b');
+      }
+
+      function office(t, x, walking) {
+        rect(0, 0, 384, 168, '#c9b68e');
+        for (let i = 0; i < 384; i += 6) rect(i, 5, 1, 74, '#d4c29b');
+        rect(0, 0, 384, 4, '#7b6752');
+        rect(0, 4, 384, 3, ivory);
+        rect(0, 75, 384, 16, '#8e765c');
+        for (let i = 0; i < 384; i += 20) {
+          rect(i + 2, 77, 16, 12, '#aa9070');
+          rect(i + 4, 79, 12, 8, '#b49d7c');
+        }
+        rect(0, 89, 384, 79, '#80664d');
+        for (let y = 92; y < 168; y += 6) {
+          rect(0, y, 384, 1, '#927458');
+          for (let i = (y % 7) * 8; i < 384; i += 47) rect(i, y, 1, 6, '#725b47');
+        }
+        oval(194, 131, 150, 31, '#b19368');
+        oval(194, 131, 146, 29, '#4e6666');
+        oval(194, 131, 141, 26, '#cbb483');
+        oval(194, 131, 138, 25, '#687d76');
+        oval(194, 135, 32, 12, '#baa879');
+        oval(194, 135, 29, 10, '#57706d');
+        poly([[171, 130], [190, 135], [194, 131], [198, 135], [216, 130], [208, 137], [199, 139], [195, 144], [189, 139], [181, 137]], '#c8b785');
+        [132, 175, 218].forEach(windowBay);
+        rect(12, 26, 46, 66, deep);
+        rect(15, 29, 40, 61, '#945c42');
+        [17, 36].forEach(a => {
+          rect(a, 33, 16, 24, wood);
+          rect(a, 61, 16, 22, wood);
+        });
+        rect(48, 59, 3, 2, gold);
+        rect(76, 20, 26, 28, '#806348');
+        rect(78, 22, 22, 24, gold);
+        rect(80, 24, 18, 20, '#526368');
+        oval(89, 31, 4, 5, '#bf986f');
+        poly([[81, 42], [84, 36], [92, 35], [97, 42]], '#35434a');
+        rect(297, 38, 56, 40, '#bba27e');
+        rect(294, 36, 62, 4, ivory);
+        rect(300, 41, 50, 3, '#e0cca4');
+        rect(308, 48, 35, 28, deep);
+        rect(311, 51, 29, 23, '#4d4140');
+        rect(312, 69, 27, 3, '#705944');
+        rect(295, 76, 60, 3, ivory);
+        rect(315, 21, 20, 14, deep);
+        rect(317, 23, 16, 10, '#6f9491');
+        oval(325, 28, 4, 4, ivory);
+        rect(325, 25, 1, 4, deep);
+        plant(366, 88);
+        plant(66, 88);
+        rect(106, 26, 2, 59, gold);
+        oval(107, 25, 2, 2, gold);
+        for (let i = 0; i < 11; i++) rect(108, 29 + i * 2, 15 - (i % 3), 2, i % 2 ? ivory : '#a5564c');
+        rect(108, 29, 7, 10, '#3b5269');
+        for (let i = 0; i < 6; i++) rect(109 + i % 2 * 3, 30 + Math.floor(i / 2) * 3, 1, 1, ivory);
+        rect(193, 67, 19, 25, '#4a372e');
+        rect(195, 69, 15, 23, '#725342');
+        person(202, 89, 0);
+        if (x !== null) person(Math.round(x), 103, 1 + round % 4, walking ? Math.floor(t / 115) % 2 : 0);
+        poly([[159, 84], [241, 84], [247, 94], [153, 94]], lightWood);
+        rect(152, 93, 96, 4, deep);
+        rect(156, 97, 88, 19, wood);
+        for (let i = 0; i < 3; i++) {
+          rect(160 + 27 * i, 99, 23, 13, deep);
+          rect(162 + 27 * i, 101, 19, 9, '#9c5d3c');
+        }
+        rect(155, 115, 90, 3, deep);
+        rect(157, 117, 6, 4, deep);
+        rect(237, 117, 6, 4, deep);
+        rect(211, 85, 13, 4, '#344643');
+        rect(230, 84, 4, 4, '#484644');
+        rect(231, 81, 1, 4, gold);
+        if (phase === 'brief' || phase === 'decision' || phase === 'placing') {
+          let f = phase === 'placing' ? Math.min(1, (t - start) / 340) : 1;
+          rect(146 + f * 34, 95 - f * 7, 12, 4, '#fbefcb');
+          rect(148 + f * 34, 96 - f * 7, 7, 1, '#aa9b84');
+        }
+      }
+
+      function pressBriefing(t) {
+        rect(0, 0, 384, 168, '#233a51');
+        for (let x = 0; x < 384; x += 12) {
+          rect(x, 0, 5, 90, '#2d4a63');
+          rect(x + 6, 0, 2, 90, '#192e42');
+        }
+        rect(128, 0, 128, 82, '#365973');
+        oval(192, 25, 35, 18, '#172e41');
+        oval(192, 24, 34, 17, '#d5bd88');
+        oval(192, 24, 32, 15, '#2c465e');
+        poly([[175, 21], [192, 14], [209, 21]], ivory);
+        rect(175, 22, 35, 2, ivory);
+        for (let x = 179; x <= 204; x += 6) rect(x, 25, 3, 6, ivory);
+        rect(175, 32, 35, 2, ivory);
+        rect(111, 16, 2, 76, gold);
+        oval(112, 14, 2, 3, gold);
+        for (let i = 0; i < 13; i++) rect(114, 19 + i * 3, 20 - (i % 3), 3, i % 2 ? ivory : '#ad504a');
+        rect(114, 19, 10, 19, '#355574');
+        for (let i = 0; i < 9; i++) rect(115 + (i % 3) * 3, 21 + Math.floor(i / 3) * 5, 1, 1, ivory);
+        rect(0, 88, 384, 80, '#6f665d');
+        rect(0, 90, 384, 4, '#8e8170');
+        person(192, 72, 2);
+        rect(193, 54, 2, Math.floor(t / 320) % 2 + 1, '#8f5e51');
+        rect(165, 69, 54, 4, lightWood);
+        rect(168, 73, 48, 27, wood);
+        rect(171, 75, 42, 23, deep);
+        rect(173, 77, 38, 19, '#77503e');
+        oval(192, 86, 7, 6, gold);
+        oval(192, 86, 5, 4, '#485968');
+        rect(166, 99, 52, 3, deep);
+        for (const [x, offset, h, c] of [[176, -4, 8, '#4c687b'], [184, -2, 12, '#9d5548'], [199, 2, 11, '#567361'], [206, 4, 7, '#a1885f']]) {
+          rect(x, 69 - h, 2, h, '#222e34');
+          rect(x + Math.min(offset, 0), 68 - h, Math.abs(offset) + 2, 2, '#26323b');
+          rect(x + offset - 2, 65 - h, 6, 4, '#17242f');
+          rect(x + offset - 1, 69 - h, 4, 3, c);
+        }
+        // The audience faces away from the viewer, leaving a central press aisle.
+        const coats = ['#38434e', '#6e5858', '#626960', '#4e6276', '#806c58'];
+        const hair = ['#564033', '#292d33', '#b09a83', '#764c3a', '#414148'];
+        for (let row = 0; row < 3; row++) {
+          let y = 105 + row * 24;
+          for (let col = 0; col < 8; col++) {
+            let x = 16 + col * 49 + (row % 2 ? 5 : 0), k = (col + row * 3) % 5;
+            oval(x, y + 7, 10 + row, 7, coats[k]);
+            rect(x - 2, y - 2, 5, 4, '#b98968');
+            oval(x, y - 6, 5 + row, 6 + row, hair[k]);
+            rect(x - 5 - row, y - 5, 2, 3, '#bd9778');
+            rect(x - 10 - row, y + 8, 21 + row * 2, 7, '#263b49');
+            rect(x - 9 - row, y + 8, 19 + row * 2, 2, '#627482');
+          }
+        }
+        // A television camera frames the podium from the aisle.
+        poly([[265, 66], [268, 66], [259, 98], [256, 98]], '#28343b');
+        poly([[268, 66], [271, 66], [281, 98], [278, 98]], '#28343b');
+        rect(257, 54, 22, 13, '#25323a');
+        rect(259, 56, 13, 7, '#53636a');
+        rect(250, 56, 7, 7, '#1c2a32');
+        rect(262, 51, 12, 3, '#24303a');
+        rect(275, 56, 2, 2, '#f17d65');
+      }
+
+      function field(t) {
+        const s = t / 1000, which = round;
+        rect(0, 0, 384, 168, '#a6c7c7');
+        oval(320, 28, 12, 12, '#efe0ad');
+        for (let layer = 0; layer < 2; layer++) {
+          let pts = [[0, 95]];
+          for (let i = 0; i <= 12; i++) pts.push([i * 33, 40 + layer * 14 + Math.round(Math.sin(i * 2.32 + layer) * 14)]);
+          pts.push([384, 99], [0, 99]);
+          poly(pts, layer ? '#8e9b89' : '#859c9e');
+        }
+        rect(0, 88, 384, 80, '#bfaa7e');
+        rect(0, 104, 384, 29, '#8c8b79');
+        rect(0, 106, 384, 1, '#dac7a4');
+        for (let i = 0; i < 384; i += 34) rect(i, 120, 16, 2, '#d7c8a4');
+        if (which < 2) {
+          rect(28, 67, 82, 31, '#aa9478');
+          rect(24, 65, 90, 4, '#746e61');
+          for (let i = 0; i < 5; i++) rect(34 + i * 15, 72, 10, 11, '#546c70');
+          rect(123, 54, 8, 41, '#b2a386');
+          rect(117, 48, 20, 9, '#556e70');
+          rect(114, 46, 26, 3, '#555c58');
+          let a = 85 + (s * 20) % 250;
+          poly([[a - 38, 93], [a - 26, 93], [a - 31, 82], [a - 25, 82], [a - 13, 92], [a + 23, 92], [a + 34, 98], [a + 28, 101], [a - 28, 101]], '#f0e6c9');
+          poly([[a - 7, 98], [a + 3, 98], [a - 12, 109], [a - 24, 109]], '#b1bdb4');
+          rect(a + 16, 93, 7, 3, '#435c65');
+          for (let i = 0; i < 5; i++) rect(a - 16 + i * 5, 94, 2, 2, '#536f78');
+          rect(a - 24, 101, 4, 3, deep);
+          rect(a + 18, 101, 4, 3, deep);
+        } else {
+          for (let i = 0; i < 4; i++) {
+            let x = 24 + i * 86, y = 63 + (i % 2) * 7;
+            rect(x, y, 54, 36, '#cdb58c');
+            rect(x - 3, y - 3, 60, 4, '#937d61');
+            rect(x + 5, y + 9, 13, 11, '#637777');
+            rect(x + 29, y + 12, 12, 24, '#705f50');
+            if (i === 2) {
+              rect(x + 20, y - 1, 3, 10, '#a2493a');
+              rect(x + 17, y + 2, 9, 3, '#a2493a');
+            }
+          }
+          let a = 32 + (s * 20) % 318;
+          rect(a - 17, 96, 32, 14, '#a57e50');
+          rect(a + 15, 100, 13, 10, '#68867a');
+          rect(a + 18, 101, 7, 4, '#bad3ca');
+          rect(a - 18, 109, 46, 3, deep);
+          oval(a - 10, 113, 4, 4, '#364442');
+          oval(a + 21, 113, 4, 4, '#364442');
+          for (let i = 0; i < 4; i++) rect(a - 15 + i * 8, 98, 1, 10, '#c6a771');
+        }
+      }
+      const records = [
+        {
+          day: 'MONDAY • 08:10',
+          role: 'Secretary of State',
+          title: 'The departure list',
+          brief: 'Mr. President, 63 Americans are waiting at an airport in northern Afghanistan. Mariam Rahimi, the airport director, can open the runway tonight. She needs a U.S. team to check people in. When should that team come home?',
+          choices: [
+            [
+              'On the last flight',
+              'Bring all 63 passengers and the American team home tonight.',
+              'Last flight clears the runway',
+              'All 63 Americans have landed safely. The U.S. team came home with them.',
+              'Return with the evacuees.'
+            ],
+            [
+              'Tomorrow morning',
+              'Leave a small team overnight in case anyone misses the flight.',
+              'Evacuees arrive home safely',
+              'All 63 passengers are safe. A small U.S. team remains at the airport overnight.',
+              'Leave by tomorrow morning.'
+            ]
+          ]
+        },
+        {
+          day: 'MONDAY • 20:40',
+          role: 'Presidential liaison',
+          title: 'Twelve names',
+          brief: () => (history[0] === 0 ? 'The team is home, sir. Mariam just called.' : 'The overnight team just heard from Mariam.') + ' Twelve spouses and children of the Afghan airport staff missed the list. The staff stayed to help our flight leave. Mariam asks if we can get their families out in the morning.',
+          choices: [
+            [
+              'Authorize one more flight',
+              'Send a plane and U.S. check-in staff for the twelve family members.',
+              'Second flight reunites families',
+              'All twelve family members boarded the morning flight. Airport staff welcomed them at arrivals.',
+              'Take responsibility for a second evacuation.'
+            ],
+            [
+              'Arrange civilian travel',
+              'Have diplomats book seats. They cannot promise a flight tomorrow.',
+              'Families await civilian seats',
+              'Diplomats have the twelve names and are arranging travel. Departure dates remain uncertain.',
+              'Move family travel to civilian channels.'
+            ]
+          ]
+        },
+        {
+          day: 'TUESDAY • 10:15',
+          role: 'Humanitarian adviser',
+          title: 'A shipment for three clinics',
+          brief: () => (history[1] === 0 ? 'The second evacuation flight is complete.' : 'Diplomats are handling the families’ travel.') + ' Mariam has a different request. Medicine just arrived for three clinics. Local drivers are ready. She asks for two Americans to match crates to drivers and track deliveries through Friday.',
+          choices: [
+            [
+              'Assign two coordinators',
+              'Send U.S. staff through Friday so every shipment can be accounted for.',
+              'U.S. team tracks clinic supplies',
+              'Two coordinators are matching medical crates to local drivers. Their assignment runs through Friday.',
+              'Coordinate a shipment for three clinics through Friday.'
+            ],
+            [
+              'Support the local handoff',
+              'Share the records and fund a local dispatcher. Mariam runs the deliveries.',
+              'Airport director appoints dispatcher',
+              'A local dispatcher is tracking the crates using records supplied by the U.S. team.',
+              'Fund local delivery coordination.'
+            ]
+          ]
+        },
+        {
+          day: 'FRIDAY • 16:50',
+          role: 'Relief liaison',
+          title: 'One missing receipt',
+          brief: () => (history[2] === 0 ? 'Our coordinators are due to leave today.' : 'Mariam’s dispatcher has called for help.') + ' Two clinics received their crates. A closed road is holding up the third. The driver hopes it will open Sunday. Will Washington take responsibility until that last clinic signs for its medicine?',
+          choices: [
+            [
+              'See the shipment through',
+              'Keep a U.S. coordinator assigned until the clinic confirms delivery.',
+              'Washington pledges to finish delivery',
+              'The last shipment is waiting at the airport. An American coordinator will stay responsible until the road reopens.',
+              'Stay responsible until the final clinic confirms delivery.'
+            ],
+            [
+              'Hand off the last crate',
+              'Let Mariam track the driver. Report exactly which delivery is still pending.',
+              'Local team takes charge of final crate',
+              'The clinic knows where its shipment is. Mariam will confirm receipt once its driver can travel.',
+              'Leave the final delivery with Mariam.'
+            ]
+          ]
+        },
+        {
+          day: 'THURSDAY • 09:30',
+          role: 'Chief of staff',
+          title: 'Next Thursday, too?',
+          brief: () => (history[3] === 0 ? 'Our coordinator has the last receipt.' : 'Mariam has sent the last receipt.') + ' The clinic director thanked us on the radio and told patients to return next Thursday. A relief agency can supply weekly flights if someone coordinates them. What should Mariam tell the families?',
+          choices: [
+            [
+              'Guarantee weekly deliveries',
+              'Have the U.S. coordinate each flight until regional health offices can take over.',
+              'Weekly U.S. commitment announced',
+              'Clinics will receive a regular delivery schedule. No date has been set for regional offices to take over.',
+              'Coordinate weekly deliveries until regional offices can take over.'
+            ],
+            [
+              'Guarantee one week',
+              'Cover next Thursday. Require a new presidential decision before promising another flight.',
+              'One more shipment confirmed',
+              'Next Thursday’s flight is covered. The White House must review any extension before another flight is promised.',
+              'Coordinate one more week, then require a review.'
+            ],
+            [
+              'Fund a local handoff',
+              'Offer the agency a handoff grant. Let Mariam announce only the dates she can confirm.',
+              'Regional offices to set delivery dates',
+              'Mariam will tell patients when a flight is confirmed. The U.S. will fund the handoff.',
+              'Fund the handoff and leave the schedule to regional offices.'
+            ]
+          ]
+        }
+      ];
+      let phase = 'title', round = 0, history = [], start = 0;
+      const panel = $('panel'), paper = $('paper'), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function el(tag, txt, cls) {
+        let n = document.createElement(tag);
+        n.textContent = txt;
+        if (cls) n.className = cls;
+        return n;
+      }
+
+      function base(label, title, body) {
+        panel.replaceChildren(el('div', label, 'tag'), el('h2', title));
+        if (body) panel.append(el('p', body));
+      }
+
+      function button(label, fn) {
+        let b = el('button', label);
+        b.onclick = fn;
+        panel.append(b);
+        return b;
+      }
+
+      function focusPanel() {
+        panel.focus({ preventScroll: true });
+      }
+
+      function enter(p) {
+        phase = p;
+        start = performance.now();
+        paper.hidden = p !== 'brief';
+        $('cast').hidden = p !== 'news';
+      }
+
+      function officeLabel() {
+        $('location').textContent = '◆  THE OVAL OFFICE';
+        $('date').textContent = records[round].day;
+        $('art').setAttribute('aria-label', 'Pixel-art Oval Office with the president seated at his desk');
+      }
+
+      function arrival() {
+        enter('arrive');
+        officeLabel();
+        $('meter').textContent = records.map((_, i) => i <= round ? '●' : '○').join(' ');
+        base('Incoming briefing', records[round].role, 'Your adviser is approaching the desk.');
+        focusPanel();
+      }
+
+      function brief() {
+        enter('brief');
+        let r = records[round];
+        base(r.role, r.title, typeof r.brief === 'function' ? r.brief() : r.brief);
+        panel.append(el('div', 'Select the paper on the president’s desk.', 'status'));
+        paper.focus({ preventScroll: true });
+      }
+      paper.onclick = () => {
+        if (phase !== 'brief') return;
+        enter('decision');
+        let r = records[round];
+        base('Decision memorandum', r.title, typeof r.brief === 'function' ? r.brief() : r.brief);
+        r.choices.forEach(([name, desc], i) => {
+          let b = button('', () => choose(i));
+          b.className = 'choice';
+          b.append(el('b', String.fromCharCode(65 + i) + ' / ' + name), el('span', desc));
+        });
+        panel.querySelector('button').focus({ preventScroll: true });
+      };
+      $('art').addEventListener('click', event => {
+        if (phase !== 'brief') return;
+        const box = $('art').getBoundingClientRect();
+        const x = (event.clientX - box.left) * 384 / box.width, y = (event.clientY - box.top) * 168 / box.height;
+        if (x >= 150 && x <= 248 && y >= 83 && y <= 117) paper.click();
+      });
+
+      function choose(i) {
+        if (phase !== 'decision') return;
+        history.push(i);
+        enter('exit');
+        base('Decision recorded', records[round].choices[i][0], 'Your adviser is carrying out the order.');
+        focusPanel();
+      }
+
+      function news() {
+        enter('news');
+        let c = records[round].choices[history[round]];
+        $('location').textContent = 'FAU News Desk';
+        $('date').textContent = 'AFGHANISTAN';
+        $('headline').textContent = c[2];
+        $('art').setAttribute('aria-label', round < 2 ? 'Animated airport field report' : 'Animated report from the regional clinic road');
+        base('Afghanistan desk', 'Field dispatch', c[3]);
+        button(round === records.length - 1 ? 'Read presidential debrief →' : 'Return to the Oval Office →', () => {
+          if (round === records.length - 1) end(); else {
+            round++;
+            arrival();
+          }
+        });
+        focusPanel();
+      }
+
+      function end() {
+        enter('end');
+        $('location').textContent = 'WHITE HOUSE PRESS BRIEFING ROOM';
+        $('date').textContent = 'FAU News Desk';
+        $('art').setAttribute('aria-label', 'The White House press secretary speaks at a podium with four microphones. Seated reporters and a television camera face the podium.');
+        const definition = el('section', '', 'definition-box');
+        definition.append(el('h2', 'Mission Creep'), el('p', 'Mission creep happens when a mission starts with a specific goal and gradually takes on more responsibilities. Each new task may seem reasonable because it helps solve a problem connected to the original goal. Over time, those decisions can change what leaders are trying to accomplish, how long the mission will last, and how many people and resources it will take. It becomes harder to know when to leave because finishing the original job may still leave several newer jobs unfinished.'));
+        panel.replaceChildren(el('div', 'White House press secretary', 'tag'), definition, el('p', 'The original mission was to bring 63 Americans home. All 63 made it back safely.'));
+        const decisions = [
+          [
+            'You brought the U.S. team home with the passengers.',
+            'You left the U.S. team at the airport overnight in case anyone missed the flight.'
+          ],
+          [
+            'You approved a second flight for twelve members of the airport workers’ families.',
+            'You asked diplomats to arrange civilian travel for twelve family members, leaving their departure date uncertain.'
+          ],
+          [
+            'You assigned two Americans to track medicine for three clinics through Friday.',
+            'You funded a local dispatcher and gave Mariam responsibility for the medical deliveries.'
+          ],
+          [
+            'When a road closure delayed the last crate, you made Washington responsible until the third clinic received it.',
+            'When a road closure delayed the last crate, you left Mariam in charge of confirming its arrival.'
+          ],
+          [
+            'You guaranteed weekly deliveries until regional health offices could take over.',
+            'You guaranteed next Thursday’s flight and required a new decision before approving another.',
+            'You funded a handoff and left Mariam in charge of confirming future flight dates.'
+          ]
+        ];
+        const list = el('ol', '', 'log');
+        decisions.forEach((options, i) => list.append(el('li', options[history[i]])));
+        panel.append(list, el('strong', 'What your decisions meant'));
+        const road = history[3] === 0 ? (history[2] === 0 ? 'The turning point came on Friday. You replaced the team’s Friday deadline with a promise to stay until the road reopened. Washington could promise to track the crate, but it could not control when the road would open.' : 'When the road closed, you took responsibility back from the local dispatcher. That left the U.S. committed until a delivery date it could not control.') : (history[2] === 0 ? 'By assigning Americans to track medicine, you gave the evacuation team a second job. The Friday handoff gave that job a clear end, even with one crate still waiting.' : 'When the road closed, the local dispatcher still owned the delivery. That kept the U.S. role limited. The clinic had to wait for Mariam to confirm when its medicine would arrive.');
+        const finalAssessment = [
+          'The weekly guarantee created the biggest problem. You promised patients a regular service without agreeing on a review date or a way to tell when local offices were ready. A missed handoff could keep the U.S. responsible week after week.',
+          'Your last order added one more delivery and put a limit on it. Patients could count on next Thursday’s flight, but clinics still had no confirmed schedule after that.',
+          'Your final handoff gave Mariam control of the schedule. That put a clear boundary on the U.S. commitment, while leaving some patients without a confirmed date for their next visit.'
+        ];
+        panel.append(el('p', road), el('p', finalAssessment[history[4]]));
+        button('↻  Play again', begin);
+        focusPanel();
+      }
+
+      function begin() {
+        $('cover').hidden = true;
+        $('game').hidden = false;
+        round = 0;
+        history = [];
+        arrival();
+      }
+
+      function frame(t) {
+        let dt = t - start, walk = reduced ? 120 : 1350;
+        if (phase === 'arrive' && dt >= walk) {
+          enter('placing');
+          dt = 0;
+        }
+        if (phase === 'placing' && dt >= 340) brief();
+        if (phase === 'exit' && dt >= walk) news();
+        if (phase === 'news') {
+          field(reduced ? 0 : t - start);
+        } else if (phase === 'end') {
+          pressBriefing(reduced ? 0 : t - start);
+        } else {
+          let x = null;
+          if (phase === 'arrive') x = 33 + 110 * Math.min(1, dt / walk);
+          if (['placing', 'brief', 'decision'].includes(phase)) x = 143;
+          if (phase === 'exit') x = 143 - 110 * Math.min(1, dt / walk);
+          office(t, x, phase === 'arrive' || phase === 'exit');
+        }
+        requestAnimationFrame(frame);
+      }
+      $('play').onclick = () => {
+        begin();
+        requestAnimationFrame(frame);
+      };
+    </script>
+  </body>
+</html>
